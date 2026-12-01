@@ -52,7 +52,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ghcr.io/martinca/proton-bridge
           # Bridge 3.27.2 publishes 3.27.2, 3.27 (patches within a minor), latest
           # and sha-<commit>. The version tags move when base images are
           # rebuilt, so pin by digest (or sha-) in consumers.
