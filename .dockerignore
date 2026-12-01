@@ -1,0 +1,8 @@
+# Only Dockerfile, entrypoint.sh and gpgparams are used by the build.
+.git
+.github
+.dockerignore
+AGENTS.md
+README.md
+lefthook.yml
+renovate.json
