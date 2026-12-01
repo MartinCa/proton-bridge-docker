@@ -3,7 +3,8 @@
 #   init   one-time setup: create GPG key + pass store, then open the Bridge
 #          CLI (run with -it; type `login`, then `info` for the IMAP creds).
 #   run    (default) start Bridge headless and forward IMAP/SMTP.
-#   other  passed straight to the Bridge launcher (e.g. --help).
+#   other  passed straight to the Bridge launcher. The launcher looks for the
+#          GUI binary unless given --cli or --noninteractive (-n).
 set -euo pipefail
 
 mkdir -p "$HOME" "$GNUPGHOME"

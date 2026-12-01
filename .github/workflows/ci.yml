@@ -102,7 +102,9 @@ jobs:
               exit 1
             fi
           done
-          docker run --rm proton-bridge:ci --help
+          # The launcher (proton-bridge) starts the missing GUI binary unless
+          # given --cli/--noninteractive, so check the headless binary directly.
+          docker run --rm --entrypoint /protonmail/bridge proton-bridge:ci --help
 
   zizmor:
     name: Zizmor

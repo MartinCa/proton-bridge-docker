@@ -1,3 +1,6 @@
+# check=skip=SecretsUsedInArgOrEnv
+# (PASSWORD_STORE_DIR is the path to pass's store, not a secret.)
+
 # Headless Proton Mail Bridge, built from the upstream source tag.
 # Bump BRIDGE_VERSION (Renovate does this) and CI rebuilds and re-tests.
 
