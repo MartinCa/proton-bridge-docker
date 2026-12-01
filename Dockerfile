@@ -1,10 +1,14 @@
 # Headless Proton Mail Bridge, built from the upstream source tag.
 # Bump BRIDGE_VERSION (Renovate does this) and CI rebuilds and re-tests.
 
-FROM docker.io/library/golang:1.26-trixie AS build
-
+# Declared once, before the first FROM, so Renovate has a single line to bump.
 # renovate: datasource=github-releases depName=ProtonMail/proton-bridge
 ARG BRIDGE_VERSION=v3.27.2
+
+FROM docker.io/library/golang:1.26-trixie AS build
+
+# Re-declare (no value) to inherit the global default into this stage.
+ARG BRIDGE_VERSION
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -24,11 +28,8 @@ RUN make build-nogui
 
 FROM docker.io/library/debian:trixie-slim
 
-ARG BRIDGE_VERSION=v3.27.2
-LABEL org.opencontainers.image.title="proton-bridge" \
-      org.opencontainers.image.description="Headless Proton Mail Bridge built from source" \
-      org.opencontainers.image.version="${BRIDGE_VERSION}" \
-      org.opencontainers.image.source="https://github.com/MartinCa/proton-bridge-docker"
+# OCI labels (title, version, source, revision) are added by metadata-action
+# in publish.yml, so they cannot drift from the real version.
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \

@@ -42,5 +42,5 @@ and trust it in the client.
 ## Updates
 
 Renovate bumps `BRIDGE_VERSION` in the `Dockerfile` (stable GitHub releases)
-and the base image digests. CI builds, smoke-tests, and on `main` pushes
-`:vX.Y.Z` and `:latest`. Pin by digest in consumers.
+and the base image digests. CI lints, builds and smoke-tests; a push to `main` publishes
+`:X.Y.Z`, `:X.Y`, `:latest` and `:sha-<commit>`. Pin by digest in consumers.

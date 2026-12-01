@@ -1,0 +1,77 @@
+name: Publish
+
+# The image version is the upstream Bridge version in the Dockerfile, so a
+# merged Renovate bump is the release: publish on every push to main.
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-${{ github.ref }}
+  # Never cancel a publish midway: a half-pushed image is worse
+  # than waiting for the previous run to finish.
+  cancel-in-progress: false
+
+jobs:
+  push_to_registry:
+    name: Push Docker image to GHCR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push the container image to this repository's GHCR package
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read Bridge version from Dockerfile
+        id: ver
+        run: |
+          raw=$(grep -oP '^ARG BRIDGE_VERSION=\K\S+' Dockerfile | head -n1)
+          [ -n "$raw" ] || { echo "::error::BRIDGE_VERSION not found in Dockerfile"; exit 1; }
+          version="${raw#v}"
+          {
+            echo "version=$version"
+            echo "minor=${version%.*}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          # Bridge 3.27.2 publishes 3.27.2, 3.27 (patches within a minor), latest
+          # and sha-<commit>. The version tags move when base images are
+          # rebuilt, so pin by digest (or sha-) in consumers.
+          tags: |
+            type=raw,value=${{ steps.ver.outputs.version }}
+            type=raw,value=${{ steps.ver.outputs.minor }}
+            type=raw,value=latest
+            type=sha
+          labels: |
+            org.opencontainers.image.title=proton-bridge
+            org.opencontainers.image.description=Headless Proton Mail Bridge built from upstream source
+            org.opencontainers.image.version=${{ steps.ver.outputs.version }}
+
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
