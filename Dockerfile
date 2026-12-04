@@ -8,7 +8,7 @@
 # renovate: datasource=github-releases depName=ProtonMail/proton-bridge
 ARG BRIDGE_VERSION=v3.27.2
 
-FROM docker.io/library/golang:1.26-trixie AS build
+FROM docker.io/library/golang:1.26-trixie@sha256:9d04cecbc3a5e9781700b86e19d52cb120f13a4bd201f5efb35de29e4c25ba1d AS build
 
 # Re-declare (no value) to inherit the global default into this stage.
 ARG BRIDGE_VERSION
