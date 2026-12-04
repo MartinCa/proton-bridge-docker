@@ -50,7 +50,7 @@ ENV HOME=/data \
     PASSWORD_STORE_DIR=/data/.password-store
 VOLUME /data
 
-# IMAP / SMTP (forwarded by socat from Bridge's loopback-only listeners).
-EXPOSE 1143 1025
+# IMAP / SMTP, forwarded by socat to Bridge's loopback-only 1143 / 1025.
+EXPOSE 2143 2025
 
 ENTRYPOINT ["/protonmail/entrypoint.sh"]

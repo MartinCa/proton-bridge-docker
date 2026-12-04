@@ -54,6 +54,15 @@ jobs:
       - name: actionlint
         run: actionlint -color
 
+      - name: Guard against socat self-forwarding
+        run: |
+          # socat must not listen on Bridge's own loopback ports (1143/1025):
+          # it would forward connections to itself and fork without end.
+          if grep -nE 'TCP-LISTEN:(1143|1025)\b' entrypoint.sh; then
+            echo "::error::socat must not listen on Bridge's ports 1143/1025"
+            exit 1
+          fi
+
   build:
     name: Docker build and smoke test
     runs-on: ubuntu-latest
