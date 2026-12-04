@@ -25,7 +25,8 @@ services:
     restart: unless-stopped
     volumes:
       - proton-bridge:/data
-    # IMAP 1143 (STARTTLS) and SMTP 1025. Don't publish them unless you must.
+    # IMAP on 2143 and SMTP on 2025 (socat forwards them to Bridge's loopback-only
+    # 1143/1025, so the ports must differ). Don't publish them unless you must.
 ```
 
 Clients use the Bridge-generated credentials from `info`, not your Proton
