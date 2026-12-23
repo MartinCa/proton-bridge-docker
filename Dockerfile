@@ -6,7 +6,7 @@
 
 # Declared once, before the first FROM, so Renovate has a single line to bump.
 # renovate: datasource=github-releases depName=ProtonMail/proton-bridge
-ARG BRIDGE_VERSION=v3.27.2
+ARG BRIDGE_VERSION=v3.27.3
 
 FROM docker.io/library/golang:1.27-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50 AS build
 
